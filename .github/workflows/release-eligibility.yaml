@@ -1,0 +1,12 @@
+name: Release Eligibility
+
+on:
+  pull_request:
+    branches: [production]
+
+jobs:
+  release-eligibility:
+    name: Release Eligibility
+    permissions:
+      contents: read
+    uses: Drazape/releasability-action/.github/workflows/release-eligibility.yaml@main
