@@ -1,3 +1,3 @@
 if string match '/dev/tty*' (tty) > /dev/null # If the current session is a TTY
-	sudo loadkeys midnight
+	run0 loadkeys midnight
 end

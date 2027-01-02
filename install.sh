@@ -22,13 +22,13 @@ cd "$MAIN_DIR"/layouts
 chmod +x {"$GRAPHENE_INSTALL_SCRIPT_DIR","$MIDNIGHT_INSTALL_SCRIPT_DIR"}/install.sh
 
 cd "$GRAPHENE_INSTALL_SCRIPT_DIR"
-sudo ./install.sh
+run0 ./install.sh
 
 cd "$MIDNIGHT_INSTALL_SCRIPT_DIR"
-sudo ./install.sh
+run0 ./install.sh
 
 # Shift Preservation types
-sudo mv "$MAIN_DIR"/types /usr/share/xkeyboard-config-2/types/alt-for-ansi && echo "Successfully wrote the new types"
+run0 mv "$MAIN_DIR"/types /usr/share/xkeyboard-config-2/types/alt-for-ansi && echo "Successfully wrote the new types"
 
 COMPLETE_PATH="/usr/share/xkeyboard-config-2/types/complete"
 INCLUDE_STATEMENT='    include "alt-for-ansi"'
@@ -36,7 +36,7 @@ INCLUDE_STATEMENT='    include "alt-for-ansi"'
 if ! grep -q "$INCLUDE_STATEMENT" "$COMPLETE_PATH"; then
 	TMP_FILE=$(mktemp)
 	awk -v inc="$INCLUDE_STATEMENT" '/^};/ {print inc} {print}' "$COMPLETE_PATH" >"$TMP_FILE"
-	sudo install --mode 644 "$TMP_FILE" "$COMPLETE_PATH"
+	run0 install --mode 644 "$TMP_FILE" "$COMPLETE_PATH"
 	rm "$TMP_FILE"
 	echo "Successfully added include statement to $COMPLETE_PATH"
 else
@@ -57,7 +57,7 @@ case $choice in
 1)
 	if [ "$(localectl status | grep 'X11 Variant: ' | cut -f 5 -d ' ')" != "midnight" ]; then
 		localectl set-x11-keymap us pc105 midnight
-		sudo localectl set-x11-keymap us pc105 midnight
+		run0 localectl set-x11-keymap us pc105 midnight
 	fi
 	# Set for Compositor
 	if [ "$XDG_CURRENT_DESKTOP" == "GNOME" ]; then
@@ -83,7 +83,7 @@ case $choice in
 2)
 	if [ "$(localectl status | grep 'X11 Variant: ' | cut -f 5 -d ' ')" != "graphene" ]; then
 		localectl set-x11-keymap us pc105 graphene
-		sudo localectl set-x11-keymap us pc105 graphene
+		run0 localectl set-x11-keymap us pc105 graphene
 	fi
 	# Set for Compositor
 	if [ "$XDG_CURRENT_DESKTOP" == "GNOME" ]; then
