@@ -52,34 +52,31 @@
 						...
 					}: {
 						console.useXkbConfig = lib.mkDefault true;
-						services.xserver.xkb = {
+						services.xserver.xkb = let
+							shippedLayouts = {
+								midnight = "Mid-Night";
+								graphene = "Graphene";
+							};
+							setLayout = config.services.xserver.xkb.layout;
+						in {
 							layout = lib.mkDefault "midnight";
-							extraLayouts =
-								lib.attrsets.mapAttrs
-								(_id: name: {
-										description = "English (${name})";
-										languages = ["eng"];
-										symbolsFile =
-											# Types are busted in NixOS—trim them out.
-											pkgs.runCommand "${name}_Alt-for-ANSI_layout_without_types" {} ''
-                        substitute ${./layouts/${name}/xkb} $out \
-                        	--replace-fail 'type= "SHIFT_PRESERVES_LEVEL1",' "" \
-                        	--replace-fail 'type= "FOUR_LEVEL_SHIFT_PRESERVE",' ""
-                      '';
-										typesFile = ./types;
-									})
-								(let
-									shippedLayouts = {
-										midnight = "Mid-Night";
-										graphene = "Graphene";
-									};
-									setLayout = config.services.xserver.xkb.layout;
-								in {
-									${setLayout} =
-										lib.mkIf
-										(builtins.elem setLayout <| builtins.attrNames shippedLayouts) # only if selected
-										shippedLayouts.${setLayout}; # only the one selected
-								});
+							extraLayouts.${setLayout} =
+								lib.mkIf
+								(builtins.elem
+									setLayout
+									<| builtins.attrNames shippedLayouts)
+								{
+									description = "English (${shippedLayouts.${setLayout}})";
+									languages = ["eng"];
+									symbolsFile =
+										# Types are busted in NixOS—trim them out.
+										pkgs.runCommand "${setLayout}_Alt-for-ANSI_layout_without_types" {} ''
+                      substitute ${./layouts/${setLayout}/xkb} $out \
+                      	--replace-fail 'type= "SHIFT_PRESERVES_LEVEL1",' "" \
+                      	--replace-fail 'type= "FOUR_LEVEL_SHIFT_PRESERVE",' ""
+                    '';
+									typesFile = ./types;
+								};
 						};
 					};
 					nixosModules.default.imports = [config.flake.modules.nixos.default];
