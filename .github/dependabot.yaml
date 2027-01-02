@@ -1,0 +1,22 @@
+version: 2
+updates:
+  # REF: https://docs.github.com/en/code-security/supply-chain-security/keeping-your-actions-up-to-date-with-dependabot
+  - package-ecosystem: "github-actions"
+    target-branch: "main"
+    directory: "/"
+    schedule:
+      interval: "monthly" # workflows use moving refs (major version tags, branches); as such, they rarely need to be updated.
+
+  # keep static bookmark `develop` always up-to-date for flake reference
+  - package-ecosystem: "nix"
+    target-branch: "main"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "09:00" # an hour before dryBoil repository
+    cooldown:
+      default-days: 0
+    groups:
+      nix:
+        patterns:
+          - "*"
