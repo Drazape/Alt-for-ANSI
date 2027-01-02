@@ -21,7 +21,7 @@ jobs:
         uses: DeterminateSystems/nix-installer-action@v23
 
       - name: scan with treefmt
-        run: nix formatter run ./
+        run: nix --extra-experimental-features pipe-operators -- formatter run
 
       - name: commit
         uses: stefanzweifel/git-auto-commit-action@v7

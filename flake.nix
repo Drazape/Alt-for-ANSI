@@ -85,4 +85,5 @@
 					nixosModules.default.imports = [config.flake.modules.nixos.default];
 				};
 			});
+	nixConfig.extra-experimental-features = ["pipe-operators"];
 }
