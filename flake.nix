@@ -40,6 +40,10 @@
 								"statix" # lint
 								"deadnix" # deadcode
 								"flake-edit" # autofollow
+								# Bash
+								"shellcheck"
+								"shfmt"
+								"beautysh"
 							]
 							(_formatter: {enable = true;});
 					};
