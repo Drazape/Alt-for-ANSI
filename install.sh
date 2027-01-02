@@ -36,7 +36,7 @@ INCLUDE_STATEMENT='    include "alt-for-ansi"'
 if ! grep -q "$INCLUDE_STATEMENT" "$COMPLETE_PATH"; then
 	TMP_FILE=$(mktemp)
 	awk -v inc="$INCLUDE_STATEMENT" '/^};/ {print inc} {print}' "$COMPLETE_PATH" >"$TMP_FILE"
-	sudo tee "$COMPLETE_PATH" <"$TMP_FILE" >/dev/null
+	sudo install --mode 644 "$TMP_FILE" "$COMPLETE_PATH"
 	rm "$TMP_FILE"
 	echo "Successfully added include statement to $COMPLETE_PATH"
 else

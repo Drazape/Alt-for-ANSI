@@ -26,8 +26,7 @@ add_layout_to_registry() {
 	# Add the layout to base.xml and store the result in a temporary file
 	TMP_FILE=$(mktemp -q /tmp/base.XXXXXX)
 	pushd ${RULES_DIR} >/dev/null
-	xsltproc --nodtdattr -o ${TMP_FILE} ${XSLT_FILE} base.xml
-	if ! [ "$?" == "0" ]; then
+	if ! xsltproc --nodtdattr -o "${TMP_FILE}" "${XSLT_FILE}" base.xml; then
 		echo "Failed to update the xkb registry"
 		popd
 		exit 1
@@ -35,8 +34,8 @@ add_layout_to_registry() {
 	popd >/dev/null
 
 	# Now copy it over the top of the system's xkb base file
-	install --mode 644 ${TMP_FILE} ${BASE_XML}
-	rm ${TMP_FILE}
+	install --mode 644 "${TMP_FILE}" "${BASE_XML}"
+	rm "${TMP_FILE}"
 	echo "Updated xkb registry (base)"
 	if ! grep -q "graphene        us: English (Graphene)" /usr/share/xkeyboard-config-2/rules/base.lst; then
 		sed -i '/^! variant/a \  graphene        us: English (Graphene)' /usr/share/xkeyboard-config-2/rules/base.lst
@@ -45,8 +44,7 @@ add_layout_to_registry() {
 	# Add the layout to evdev.xml and store the result in a temporary file
 	TMP_FILE=$(mktemp -q /tmp/evdev.XXXXXX)
 	pushd ${RULES_DIR} >/dev/null
-	xsltproc --nodtdattr -o ${TMP_FILE} ${XSLT_FILE} evdev.xml
-	if ! [ "$?" == "0" ]; then
+	if ! xsltproc --nodtdattr -o "${TMP_FILE}" "${XSLT_FILE}" evdev.xml; then
 		echo "Failed to update the xkb registry"
 		popd
 		exit 1
@@ -54,8 +52,8 @@ add_layout_to_registry() {
 	popd >/dev/null
 
 	# Now copy it over the top of the system's xkb evdev file
-	install --mode 644 ${TMP_FILE} ${EVDEV_XML}
-	rm ${TMP_FILE}
+	install --mode 644 "${TMP_FILE}" "${EVDEV_XML}"
+	rm "${TMP_FILE}"
 	echo "Updated xkb registry (evdev)"
 	if ! grep -q "graphene        us: English (Graphene)" /usr/share/xkeyboard-config-2/rules/evdev.lst; then
 		sed -i '/^! variant/a \  graphene        us: English (Graphene)' /usr/share/xkeyboard-config-2/rules/evdev.lst
@@ -66,9 +64,11 @@ add_layout_symbols() {
 	if ! grep -q "//---GRAPHENE BEGIN---" "${SYMBOLS_DIR}/us"; then
 		# Append the layout to the end of the 'us' symbols file
 		#echo "Appending contents of ${LAYOUT_FILE} to ${SYMBOLS_DIR}/us"
-		echo "//---GRAPHENE BEGIN---" >>${SYMBOLS_DIR}/us
-		cat ${LAYOUT_FILE} >>${SYMBOLS_DIR}/us
-		echo "//---GRAPHENE END---" >>${SYMBOLS_DIR}/us
+		{
+			echo "//---GRAPHENE BEGIN---"
+			cat "${LAYOUT_FILE}"
+			echo "//---GRAPHENE END---"
+		} >>"${SYMBOLS_DIR}/us"
 		echo "Added Graphene as US layout variant"
 	fi
 }
